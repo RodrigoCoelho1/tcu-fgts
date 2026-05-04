@@ -1,0 +1,19 @@
+[project]
+name = "tcu-fgts"
+version = "0.1.0"
+description = "Coletor e acervo consultável de decisões do TCU sobre FI-FGTS e Carteiras Administradas do FGTS"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27",
+    "pandas>=2.2",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "jinja2>=3.1",
+    "anthropic>=0.40",
+    "python-multipart>=0.0.9",
+]
+
+[dependency-groups]
+dev = [
+    "pillow>=12.2.0",
+]

@@ -1,0 +1,18 @@
+# Dumps brutos da Fase 1 (6.5 GB de JSONs do TCU) — não vão pro deploy
+data/raw/
+
+# Artefatos intermediários das fases 1-2 — só o tcu.db final é necessário
+data/*.csv
+data/*.md
+data/*.json
+
+# Código do coletor não roda em produção
+coletor/
+
+# Dev stuff
+.venv/
+.pytest_cache/
+__pycache__/
+*.pyc
+.claude/
+uv.lock

@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Acórdãos — Acervo TCU{% endblock %}
+{% block content %}
+
+<h1>Acórdãos do TCU</h1>
+<p class="muted">
+  Busca no texto integral dos <strong>{{ stats.n_acordaos }} acórdãos</strong>
+  coletados sobre o FI-FGTS e as Carteiras Administradas do FGTS.
+  Um <strong>acórdão</strong> é a decisão colegiada emitida pelo Plenário ou
+  pelas Câmaras do TCU dentro de um <a href="/processos">processo</a> —
+  um mesmo processo costuma gerar vários acórdãos ao longo do tempo
+  (decisão de mérito, monitoramentos, recursos, embargos).
+</p>
+
+<form class="filtros" action="/busca" method="get">
+  <input type="hidden" name="q" value="{{ q }}">
+
+  <label>Escopo
+    <select name="escopo" onchange="this.form.submit()">
+      <option value="">ambos</option>
+      {% for valor, label in facets.escopos %}
+      <option value="{{ valor }}" {% if valor == escopo %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Ativo
+    <select name="ativo" onchange="this.form.submit()">
+      <option value="">qualquer</option>
+      {% for label, termo in facets.ativos %}
+      <option value="{{ termo }}" {% if termo == ativo %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Ano
+    <select name="ano" onchange="this.form.submit()">
+      <option value="">qualquer</option>
+      {% for a in facets.anos %}
+      <option value="{{ a }}" {% if a == ano %}selected{% endif %}>{{ a }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Colegiado
+    <select name="colegiado" onchange="this.form.submit()">
+      <option value="">qualquer</option>
+      {% for c in facets.colegiados %}
+      <option value="{{ c }}" {% if c == colegiado %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Tipo
+    <select name="tipo" onchange="this.form.submit()">
+      <option value="">qualquer</option>
+      {% for t in facets.tipos %}
+      <option value="{{ t }}" {% if t == tipo %}selected{% endif %}>{{ t[:30] }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label>Relator
+    <input type="text" name="relator" value="{{ relator }}" placeholder="ex: ZYMLER">
+  </label>
+</form>
+
+{% if fts_query %}
+  <p class="muted">FTS query: <code>{{ fts_query }}</code></p>
+{% endif %}
+
+<p class="muted">{{ rows|length }} resultado(s)</p>
+
+<ul class="results">
+  {% for r in rows %}
+  <li>
+    <a href="/acordao/{{ r.key }}">
+      <div class="r-head">
+        <strong>Ac {{ r.num_acordao }}/{{ r.ano_acordao }}</strong>
+        <span class="r-date">{{ r.data_sessao }}</span>
+        {% if r.sigiloso %}<span class="badge sigiloso">sigiloso</span>{% endif %}
+      </div>
+      <div class="r-sub">
+        {{ r.colegiado }} · Rel. {{ r.relator }} ·
+        <span class="proc">Proc {{ r.proc_original }}</span>
+      </div>
+      {% if r.snippet %}
+        <div class="r-snippet">…{{ r.snippet|safe }}…</div>
+      {% elif r.sumario %}
+        <div class="r-snippet">{{ r.sumario[:300] }}{% if r.sumario|length > 300 %}…{% endif %}</div>
+      {% endif %}
+    </a>
+  </li>
+  {% else %}
+  <li class="empty">Nenhum resultado. Tente outra palavra-chave.</li>
+  {% endfor %}
+</ul>
+
+{% endblock %}

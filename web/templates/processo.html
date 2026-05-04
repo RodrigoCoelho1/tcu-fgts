@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Processo {{ p.proc_original }} — Acervo TCU{% endblock %}
+{% block content %}
+
+<nav class="breadcrumb"><a href="/processos">← Todos os processos</a></nav>
+
+<h1>Processo {{ p.proc_original }}</h1>
+<div class="meta">
+  <span class="tag">{{ p.tipo }}</span>
+  <span class="tag">{{ p.n_acordaos }} acórdãos</span>
+  {% if p.primeira_data %}<span>{{ p.primeira_data }}{% if p.ultima_data != p.primeira_data %} → {{ p.ultima_data }}{% endif %}</span>{% endif %}
+</div>
+
+{% if p.entidade %}<p><strong>Entidade:</strong> {{ p.entidade }}</p>{% endif %}
+{% if p.assunto %}<p><strong>Assunto:</strong> {{ p.assunto }}</p>{% endif %}
+
+<h2>Linha do tempo</h2>
+<ol class="timeline">
+  {% for a in acordaos %}
+  <li>
+    <a href="/acordao/{{ a.key }}">
+      <div class="t-head">
+        <strong>Ac {{ a.num_acordao }}/{{ a.ano_acordao }}</strong>
+        <span class="t-date">{{ a.data_sessao }}</span>
+        {% if a.sigiloso %}<span class="badge sigiloso">sigiloso</span>{% endif %}
+      </div>
+      <div class="t-sub">{{ a.colegiado }} · Rel. {{ a.relator }}</div>
+      {% if a.sumario %}<div class="t-sum">{{ a.sumario[:300] }}{% if a.sumario|length > 300 %}…{% endif %}</div>{% endif %}
+    </a>
+  </li>
+  {% endfor %}
+</ol>
+
+{% endblock %}

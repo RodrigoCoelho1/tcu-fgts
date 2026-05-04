@@ -1,0 +1,22 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+.vercel/
+.netlify/
+dist/
+build/
+.next/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.python-version
+.DS_Store
+Thumbs.db
+.claude/
+
+# Raw downloaded data (can be large)
+data/raw/
+data/*.csv
