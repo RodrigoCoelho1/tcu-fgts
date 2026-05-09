@@ -1,38 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Acórdãos — Acervo TCU{% endblock %}
+{% block title %}Busca textual — TCU+CGU FI-FGTS{% endblock %}
 {% block content %}
 
-<h1>Acórdãos do TCU</h1>
+<h1>Busca textual (FTS5)</h1>
 <p class="muted">
-  Busca no texto integral dos <strong>{{ stats.n_acordaos }} acórdãos</strong>
-  coletados sobre o FI-FGTS e as Carteiras Administradas do FGTS.
-  Um <strong>acórdão</strong> é a decisão colegiada emitida pelo Plenário ou
-  pelas Câmaras do TCU dentro de um <a href="/processos">processo</a> —
-  um mesmo processo costuma gerar vários acórdãos ao longo do tempo
-  (decisão de mérito, monitoramentos, recursos, embargos).
+  Busca lexical no acervo unificado TCU + CGU — fallback para a
+  <a href="/">pesquisa por IA</a>. Útil quando você sabe a palavra-chave exata.
 </p>
+
+<form class="searchbar" action="/busca" method="get">
+  <input type="search" name="q" value="{{ q or '' }}"
+         placeholder="ex: Eldorado, governança, desinvestimento, conflito de interesses…"
+         autocomplete="off">
+  <button type="submit">Buscar</button>
+</form>
 
 <form class="filtros" action="/busca" method="get">
   <input type="hidden" name="q" value="{{ q }}">
-
-  <label>Escopo
-    <select name="escopo" onchange="this.form.submit()">
-      <option value="">ambos</option>
-      {% for valor, label in facets.escopos %}
-      <option value="{{ valor }}" {% if valor == escopo %}selected{% endif %}>{{ label }}</option>
+  <label>Órgão
+    <select name="fonte" onchange="this.form.submit()">
+      <option value="">TCU + CGU</option>
+      {% for v, l in facets.fontes %}
+      <option value="{{ v }}" {% if v == fonte %}selected{% endif %}>{{ l }}</option>
       {% endfor %}
     </select>
   </label>
-
-  <label>Ativo
-    <select name="ativo" onchange="this.form.submit()">
-      <option value="">qualquer</option>
-      {% for label, termo in facets.ativos %}
-      <option value="{{ termo }}" {% if termo == ativo %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-  </label>
-
   <label>Ano
     <select name="ano" onchange="this.form.submit()">
       <option value="">qualquer</option>
@@ -41,16 +33,6 @@
       {% endfor %}
     </select>
   </label>
-
-  <label>Colegiado
-    <select name="colegiado" onchange="this.form.submit()">
-      <option value="">qualquer</option>
-      {% for c in facets.colegiados %}
-      <option value="{{ c }}" {% if c == colegiado %}selected{% endif %}>{{ c }}</option>
-      {% endfor %}
-    </select>
-  </label>
-
   <label>Tipo
     <select name="tipo" onchange="this.form.submit()">
       <option value="">qualquer</option>
@@ -59,9 +41,13 @@
       {% endfor %}
     </select>
   </label>
-
-  <label>Relator
-    <input type="text" name="relator" value="{{ relator }}" placeholder="ex: ZYMLER">
+  <label>Escopo
+    <select name="escopo" onchange="this.form.submit()">
+      <option value="">qualquer</option>
+      {% for v, l in facets.escopos %}
+      <option value="{{ v }}" {% if v == escopo %}selected{% endif %}>{{ l }}</option>
+      {% endfor %}
+    </select>
   </label>
 </form>
 
@@ -74,16 +60,12 @@
 <ul class="results">
   {% for r in rows %}
   <li>
-    <a href="/acordao/{{ r.key }}">
+    <a href="/doc/{{ r.id }}">
       <div class="r-head">
-        <strong>Ac {{ r.num_acordao }}/{{ r.ano_acordao }}</strong>
-        <span class="r-date">{{ r.data_sessao }}</span>
+        <strong>[{{ r.fonte }}] {{ r.titulo }}</strong>
         {% if r.sigiloso %}<span class="badge sigiloso">sigiloso</span>{% endif %}
       </div>
-      <div class="r-sub">
-        {{ r.colegiado }} · Rel. {{ r.relator }} ·
-        <span class="proc">Proc {{ r.proc_original }}</span>
-      </div>
+      <div class="r-sub">{{ r.orgao or '' }} · {{ r.data or r.ano or '' }} · escopo {{ r.escopo or '—' }}</div>
       {% if r.snippet %}
         <div class="r-snippet">…{{ r.snippet|safe }}…</div>
       {% elif r.sumario %}

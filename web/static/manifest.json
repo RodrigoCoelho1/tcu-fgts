@@ -1,7 +1,7 @@
 {
-  "name": "Acervo TCU — FI-FGTS",
-  "short_name": "Acervo TCU",
-  "description": "Decisões do TCU sobre FI-FGTS e Carteiras Administradas do FGTS",
+  "name": "TCU+CGU · FI-FGTS",
+  "short_name": "TCU+CGU FI-FGTS",
+  "description": "Acervo TCU + CGU sobre FI-FGTS e Carteiras Administradas do FGTS",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

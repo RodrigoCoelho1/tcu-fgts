@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ d.titulo }}{% endblock %}
+{% block content %}
+
+<p><a href="/busca">← Voltar à busca</a></p>
+
+<h1>{{ d.titulo }}</h1>
+<p class="muted">
+  <strong>{{ d.fonte }}</strong> · {{ d.tipo or '—' }}
+  {% if d.num %}· nº {{ d.num }}{% endif %}
+  {% if d.ano %}· {{ d.ano }}{% endif %}
+  {% if d.data %}· {{ d.data }}{% endif %}
+  {% if d.orgao %}· {{ d.orgao }}{% endif %}
+  · escopo: <strong>{{ d.escopo or '—' }}</strong>
+  {% if d.sigiloso %}· <span class="badge sigiloso">sigiloso</span>{% endif %}
+</p>
+
+{% if d.url_origem %}
+<p><a href="{{ d.url_origem }}" target="_blank" rel="noopener">🔗 Documento original ({{ d.fonte }})</a></p>
+{% endif %}
+
+{% if d.sumario %}
+<h2>Sumário</h2>
+<div class="text-block">{{ d.sumario|limpa_html|safe }}</div>
+{% endif %}
+
+{% if d.texto_completo %}
+<h2>Texto integral</h2>
+<div class="text-block">{{ d.texto_completo|limpa_html|safe }}</div>
+{% endif %}
+
+{% endblock %}

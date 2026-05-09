@@ -1,22 +1,59 @@
 {% extends "base.html" %}
-{% block title %}Consulta jurisprudencial — Acervo TCU{% endblock %}
+{% block title %}Pesquisa IA — TCU+CGU FI-FGTS{% endblock %}
 {% block content %}
 
-<h1>Consulta jurisprudencial</h1>
+<h1>Pesquisa IA — Acervo TCU+CGU</h1>
 <p class="muted">
-  Descreva a matéria em linguagem livre. O sistema corrige o texto, busca os acórdãos
-  mais relevantes do acervo e analisa como o TCU se posicionou em casos análogos.
+  Descreva a matéria sobre FI-FGTS ou Carteira Administrada do FGTS.
+  A IA consulta exclusivamente os {{ stats.n_documentos }} documentos do acervo
+  ({{ stats.n_tcu }} TCU · {{ stats.n_cgu }} CGU) e responde com base neles.
 </p>
 
 <form class="consulta-form" method="post" action="/consultar" id="cform">
   <label class="consulta-label" for="materia">Matéria a consultar</label>
   <textarea
     id="materia" name="materia" rows="5"
-    placeholder="Descreva a decisão que precisa tomar ou a dúvida jurídica…"
+    placeholder="Descreva a decisão que precisa tomar ou a dúvida jurídica/de auditoria…"
     required>{{ materia or '' }}</textarea>
+
+  <fieldset class="filtros-ia">
+    <legend>Filtros adicionais (opcional)</legend>
+    <label>Ano
+      <select name="ano">
+        <option value="">qualquer</option>
+        {% for a in facets.anos %}
+        <option value="{{ a }}" {% if filtros.ano == a %}selected{% endif %}>{{ a }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Órgão
+      <select name="fonte">
+        <option value="">TCU + CGU</option>
+        {% for v, l in facets.fontes %}
+        <option value="{{ v }}" {% if filtros.fonte == v %}selected{% endif %}>{{ l }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Tipo
+      <select name="tipo">
+        <option value="">qualquer</option>
+        {% for t in facets.tipos %}
+        <option value="{{ t }}" {% if filtros.tipo == t %}selected{% endif %}>{{ t[:30] }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Escopo
+      <select name="escopo">
+        <option value="">qualquer</option>
+        {% for v, l in facets.escopos %}
+        <option value="{{ v }}" {% if filtros.escopo == v %}selected{% endif %}>{{ l }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </fieldset>
+
   <div class="consulta-actions">
-    <button type="submit" id="btn-submit">Analisar jurisprudência</button>
-    <span class="consulta-hint">Os {{ stats.n_acordaos }} acórdãos do acervo serão consultados</span>
+    <button type="submit" id="btn-submit">Pesquisar com IA</button>
   </div>
 </form>
 
@@ -24,40 +61,51 @@
 <div class="consulta-erro">⚠️ {{ erro }}</div>
 {% endif %}
 
-{% if materia_reescrita and materia_reescrita != materia %}
-<div class="reescrita-bloco">
-  <span class="reescrita-label">✎ Matéria após correção e clareza</span>
-  <p class="reescrita-texto">{{ materia_reescrita }}</p>
-</div>
-{% endif %}
-
 {% if resposta %}
 <div class="consulta-bloco">
   <div class="consulta-bloco-head">
     <span class="consulta-ia-badge">✦ Análise gerada por IA</span>
-    <span class="muted" style="font-size:.8rem">{{ fontes|length }} acórdão(s) consultados · Revise sempre as fontes primárias</span>
+    <span class="muted" style="font-size:.8rem">{{ fontes|length }} documento(s) consultado(s) · Revise sempre as fontes primárias</span>
   </div>
   <div class="consulta-resposta text-block">{{ resposta|safe }}</div>
 </div>
 {% endif %}
 
-{% if fontes %}
-<h2 style="margin-top:2rem">Acórdãos consultados pelo sistema</h2>
-<p class="muted" style="margin-top:-8px">Recuperados por busca no texto integral — ordenados por relevância</p>
+{% if documentos_citados %}
+<h2 style="margin-top:2rem">Documentos citados pela IA</h2>
 <ul class="results">
-  {% for r in fontes %}
-  <li class="camada-{{ r.camada }}">
-    <a href="/acordao/{{ r.key }}">
+  {% for r in documentos_citados %}
+  <li>
+    <a href="/doc/{{ r.id }}">
       <div class="r-head">
-        <strong>Ac {{ r.num_acordao }}/{{ r.ano_acordao }}</strong>
-        <span class="r-date">{{ r.data_sessao }}</span>
+        <strong>[{{ r.fonte }}] {{ r.titulo }}</strong>
         {% if r.sigiloso %}<span class="badge sigiloso">sigiloso</span>{% endif %}
       </div>
-      <div class="r-sub">{{ r.colegiado }} · Rel. {{ r.relator }} · <span class="proc">Proc {{ r.proc_original }}</span></div>
+      <div class="r-sub">{{ r.orgao or '' }} · {{ r.data or r.ano or '' }} · escopo {{ r.escopo or '—' }}</div>
+      {% if r.sumario %}
+        <div class="r-snippet">{{ r.sumario[:250] }}{% if r.sumario|length > 250 %}…{% endif %}</div>
+      {% endif %}
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+{% if fontes and not documentos_citados %}
+<h2 style="margin-top:2rem">Documentos consultados pela IA (top {{ fontes|length }})</h2>
+<ul class="results">
+  {% for r in fontes %}
+  <li>
+    <a href="/doc/{{ r.id }}">
+      <div class="r-head">
+        <strong>[{{ r.fonte }}] {{ r.titulo }}</strong>
+        {% if r.sigiloso %}<span class="badge sigiloso">sigiloso</span>{% endif %}
+      </div>
+      <div class="r-sub">{{ r.orgao or '' }} · {{ r.data or r.ano or '' }}</div>
       {% if r.snippet %}
         <div class="r-snippet">…{{ r.snippet|safe }}…</div>
       {% elif r.sumario %}
-        <div class="r-snippet">{{ r.sumario[:250] }}{% if r.sumario|length > 250 %}…{% endif %}</div>
+        <div class="r-snippet">{{ r.sumario[:250] }}…</div>
       {% endif %}
     </a>
   </li>
@@ -72,223 +120,21 @@
     <li onclick="fill(this)">Quais os riscos de governança identificados pelo TCU nas operações de investimento do FI-FGTS em empresas do setor de logística e infraestrutura?</li>
     <li onclick="fill(this)">O TCU identificou irregularidades em operações do FI-FGTS com o Grupo EBX ou OGX? Quais foram as determinações?</li>
     <li onclick="fill(this)">Em casos de desinvestimento do FI-FGTS, como o TCU avaliou a precificação dos ativos vendidos?</li>
-    <li onclick="fill(this)">O TCU fez recomendações sobre conflito de interesses no Comitê de Investimentos do FI-FGTS?</li>
+    <li onclick="fill(this)">Como a CGU tratou a governança das Carteiras Administradas do FGTS em auditorias recentes?</li>
   </ul>
 </div>
 {% endif %}
 
-<!-- ===== Histórico (localStorage) ===== -->
-<section class="historico-section" id="historico-section" style="display:none">
-  <div class="historico-head">
-    <h2 style="margin:0">Histórico de consultas</h2>
-    <button class="historico-limpar" onclick="limparHistorico()">Limpar</button>
-  </div>
-  <ul class="historico-list" id="historico-list"></ul>
-</section>
-
-<!-- ===== Sincronização entre dispositivos ===== -->
-<details class="sync-details" id="sync-details">
-  <summary class="sync-summary">🔗 Sincronizar entre dispositivos</summary>
-  <div class="sync-body">
-    <p class="muted" style="margin-bottom:.75rem">
-      Defina um PIN para sincronizar o histórico entre celular e computador.
-      Use o mesmo PIN em todos os dispositivos.
-    </p>
-    <div class="sync-row">
-      <input id="sync-pin-input" type="text" maxlength="20"
-             autocomplete="off" spellcheck="false"
-             placeholder="PIN (4–20 caracteres)" />
-      <button onclick="salvarPin()">Salvar PIN</button>
-      <button class="btn-link" onclick="desconectarSync()">Desconectar</button>
-    </div>
-    <p class="sync-status" id="sync-status"></p>
-  </div>
-</details>
-
 <script>
-/* ---- spinner ao submeter ---- */
 document.getElementById('cform').addEventListener('submit', function() {
   const btn = document.getElementById('btn-submit');
   btn.textContent = 'Analisando…';
   btn.disabled = true;
 });
-
-/* ---- clique nos exemplos ---- */
 function fill(el) {
   document.getElementById('materia').value = el.textContent.trim();
   document.getElementById('materia').focus();
 }
-
-/* ======================================================
-   HISTÓRICO (localStorage)
-   ====================================================== */
-const LS_KEY      = 'tcu_consultas';
-const LS_PIN_KEY  = 'tcu_sync_pin';
-const LS_SYNC_TS  = 'tcu_sync_ts';
-const BLOB_BASE   = 'https://7majaers1cbdd3rr.public.blob.vercel-storage.com';
-
-function salvarConsulta() {
-  // sempre salva a versão reescrita (formal e corrigida), nunca o rascunho original
-  const materiaReescrita = {{ (materia_reescrita or '')|tojson }};
-  const materiaOriginal  = {{ (materia or '')|tojson }};
-  const resposta = {{ (resposta or '')|tojson }};
-  if (!resposta) return;                        // só salva se houve análise
-  const texto = materiaReescrita || materiaOriginal;
-  if (!texto) return;
-
-  const historico = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
-  // evita duplicatas consecutivas
-  if (historico.length && historico[0].materia === texto) return;
-  historico.unshift({
-    data: new Date().toLocaleString('pt-BR'),
-    materia: texto,                             // versão formal
-    resposta: resposta,
-  });
-  localStorage.setItem(LS_KEY, JSON.stringify(historico.slice(0, 20)));
-}
-
-function renderHistorico() {
-  const historico = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
-  const section = document.getElementById('historico-section');
-  const list = document.getElementById('historico-list');
-  if (!historico.length) { section.style.display = 'none'; return; }
-
-  section.style.display = '';
-  list.innerHTML = historico.map((item, i) => `
-    <li class="historico-item">
-      <div class="historico-item-head">
-        <span class="historico-data">${item.data}</span>
-        <button class="historico-del" onclick="deletarItem(${i})" title="Remover">✕</button>
-      </div>
-      <div class="historico-materia">${escHtml(item.materia)}</div>
-      <details>
-        <summary>Ver análise do TCU</summary>
-        <div class="historico-resposta text-block">${item.resposta}</div>
-      </details>
-    </li>
-  `).join('');
-}
-
-function escHtml(s) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-}
-
-function limparHistorico() {
-  if (confirm('Limpar todo o histórico?')) {
-    localStorage.removeItem(LS_KEY);
-    renderHistorico();
-  }
-}
-
-function deletarItem(i) {
-  const h = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
-  h.splice(i, 1);
-  localStorage.setItem(LS_KEY, JSON.stringify(h));
-  renderHistorico();
-}
-
-/* ======================================================
-   SINCRONIZAÇÃO (Vercel Blob, PIN-based)
-   ====================================================== */
-
-async function blobPull(pin) {
-  try {
-    const r = await fetch(`${BLOB_BASE}/historico/${pin}.json`, { cache: 'no-store' });
-    if (!r.ok) return null;          // 404 → ainda sem histórico remoto
-    return await r.json();
-  } catch { return null; }
-}
-
-async function blobPush(pin) {
-  const historico = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
-  if (!historico.length) return;
-  try {
-    const r = await fetch(`/sync/${pin}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(historico),
-    });
-    if (r.ok) {
-      localStorage.setItem(LS_SYNC_TS, new Date().toISOString());
-      atualizarStatusSync();
-    } else {
-      const d = await r.json().catch(() => ({}));
-      console.warn('sync push error:', d.erro || r.status);
-    }
-  } catch (e) { console.warn('sync push:', e); }
-}
-
-async function iniciarSync() {
-  const pin = localStorage.getItem(LS_PIN_KEY);
-  if (!pin) return;
-
-  // 1. Puxa histórico remoto e funde com o local
-  const remoto = await blobPull(pin);
-  if (remoto && Array.isArray(remoto)) {
-    const local = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
-    const vistos = new Set(local.map(c => c.materia));
-    const novos  = remoto.filter(c => !vistos.has(c.materia));
-    if (novos.length) {
-      // local items are already newest-first; append remote-only items after
-      const merged = [...local, ...novos].slice(0, 20);
-      localStorage.setItem(LS_KEY, JSON.stringify(merged));
-      renderHistorico();
-    }
-  }
-
-  // 2. Envia o estado local (já mesclado) para o Blob
-  await blobPush(pin);
-}
-
-function salvarPin() {
-  const input = document.getElementById('sync-pin-input');
-  const pin   = (input.value || '').trim();
-  if (!/^[a-zA-Z0-9]{4,20}$/.test(pin)) {
-    alert('PIN deve ter entre 4 e 20 caracteres (letras e números).');
-    return;
-  }
-  localStorage.setItem(LS_PIN_KEY, pin);
-  input.value = '';
-  atualizarStatusSync();
-  iniciarSync();
-}
-
-function desconectarSync() {
-  if (!localStorage.getItem(LS_PIN_KEY)) return;
-  if (!confirm('Desconectar a sincronização neste dispositivo?')) return;
-  localStorage.removeItem(LS_PIN_KEY);
-  localStorage.removeItem(LS_SYNC_TS);
-  atualizarStatusSync();
-}
-
-function atualizarStatusSync() {
-  const pin  = localStorage.getItem(LS_PIN_KEY);
-  const ts   = localStorage.getItem(LS_SYNC_TS);
-  const el   = document.getElementById('sync-status');
-  const inp  = document.getElementById('sync-pin-input');
-  if (!el) return;
-
-  if (pin) {
-    const tsStr = ts
-      ? new Date(ts).toLocaleString('pt-BR')
-      : '—';
-    el.innerHTML = `<span class="sync-ok">✓ PIN: <strong>${escHtml(pin)}</strong></span>`
-                 + `<span class="muted"> · Última sincronização: ${tsStr}</span>`;
-    if (inp) inp.placeholder = 'Novo PIN (deixe em branco para manter)';
-    // abre o <details> para mostrar o status
-    const det = document.getElementById('sync-details');
-    if (det) det.open = true;
-  } else {
-    el.textContent = 'Sem PIN configurado.';
-    if (inp) inp.placeholder = 'PIN (4–20 caracteres)';
-  }
-}
-
-// ---- inicialização ----
-salvarConsulta();
-renderHistorico();
-atualizarStatusSync();
-iniciarSync();   // pull + push assíncrono em background
 </script>
 
 {% endblock %}
