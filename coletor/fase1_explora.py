@@ -79,13 +79,14 @@ BASES_FASE1 = {
 
 # Termos específicos do FI-FGTS (sem ambiguidade com o Fundo de Garantia)
 TERMOS_FI_FGTS = [
-    r"FI[\s\-]?FGTS",
+    r"FI[\s\-/]?FGTS",
     r"Fundo\s+de\s+Investimento\s+(do\s+)?FGTS",
 ]
 
 # Carteira(s) Administrada(s) — depende de coocorrência com FGTS na mesma célula
 TERMOS_CARTEIRA = [
     r"Carteiras?\s+Administradas?",
+    r"CA[\s\-]?FGTS",
 ]
 
 # Campos considerados "curados" — match aqui = camada OURO

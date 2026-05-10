@@ -38,9 +38,10 @@ API_BASE = "https://api.portaldatransparencia.gov.br/api-de-dados/auditorias"
 USER_AGENT = "tcu-cgu-fi-fgts/2.0 (+github.com/RodrigoCoelho1/tcu-fgts)"
 
 # Regex de filtro de escopo
-RE_FI_FGTS = re.compile(r"\bFI[\s\-]?FGTS\b", re.IGNORECASE)
+RE_FI_FGTS = re.compile(r"\bFI[\s\-/]?FGTS\b", re.IGNORECASE)
 RE_CARTEIRA_FGTS = re.compile(
-    r"\bCarteira[s]?\s+Administrada[s]?\s+do\s+FGTS\b", re.IGNORECASE
+    r"\bCarteira[s]?\s+Administrada[s]?(\s+do)?\s+FGTS\b|\bCA[\s\-]?FGTS\b",
+    re.IGNORECASE,
 )
 
 

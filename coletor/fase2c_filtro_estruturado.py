@@ -36,11 +36,11 @@ RX_ENTIDADE_FIFGTS = re.compile(
     re.IGNORECASE,
 )
 # Abreviação também
-RX_ENTIDADE_FIFGTS_ABR = re.compile(r"FI[\s\-]?FGTS", re.IGNORECASE)
+RX_ENTIDADE_FIFGTS_ABR = re.compile(r"FI[\s\-/]?FGTS", re.IGNORECASE)
 
 # Termos para busca em SUMARIO/ASSUNTO
 RX_TERMOS_FIFGTS = re.compile(
-    r"FI[\s\-]?FGTS|"
+    r"FI[\s\-/]?FGTS|"
     r"Fundo\s+de\s+Investimento\s+(do\s+)?FGTS|"
     r"Fundo\s+de\s+Investimento\s+do\s+Fundo\s+de\s+Garantia",
     re.IGNORECASE,
@@ -48,7 +48,8 @@ RX_TERMOS_FIFGTS = re.compile(
 
 # Carteira Administrada do FGTS (segundo escopo do projeto)
 RX_CARTEIRA = re.compile(
-    r"Carteira[s]?\s+Administrada[s]?.{0,80}?(FGTS|Fundo\s+de\s+Garantia)",
+    r"Carteira[s]?\s+Administrada[s]?.{0,80}?(FGTS|Fundo\s+de\s+Garantia)|"
+    r"CA[\s\-]?FGTS",
     re.IGNORECASE | re.DOTALL,
 )
 

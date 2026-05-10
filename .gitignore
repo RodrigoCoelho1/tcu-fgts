@@ -20,3 +20,6 @@ Thumbs.db
 # Raw downloaded data (can be large)
 data/raw/
 data/*.csv
+.vercel
+data/acervo.db.bak-pre-coleta
+data/*.log
